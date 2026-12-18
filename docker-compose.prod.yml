@@ -1,0 +1,97 @@
+# Everything for one server, with automatic HTTPS. Steps: docs/DEPLOY.md
+#   docker compose -f docker-compose.prod.yml up -d --build
+name: caresphere-live
+# Log files are capped so they can never fill the disk.
+x-logs: &logs
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "5" } }
+services:
+  db:
+    <<: *logs
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: caresphere
+      POSTGRES_USER: caresphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: ["db-data:/var/lib/postgresql/data"]   # no port is opened to the internet
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U caresphere -d caresphere"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  backend:
+    <<: *logs
+    build: { context: ., dockerfile: backend/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://caresphere:${POSTGRES_PASSWORD}@db:5432/caresphere
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      FRONTEND_ORIGIN: https://${DOMAIN:?Set DOMAIN in .env}
+      # Believe the visitor's address only when it comes from our own containers.
+      FORWARDED_ALLOW_IPS: 127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      XAI_API_KEY: ${XAI_API_KEY:-}
+      XAI_MODEL: ${XAI_MODEL:-grok-4.20-0309-non-reasoning}
+      LLM_PROVIDER_CHAIN: ${LLM_PROVIDER_CHAIN:-xai,groq,openrouter,nvidia,mistral,gemini}
+      USDA_API_KEY: ${USDA_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+    volumes: ["uploads:/srv/backend/uploads"]
+  frontend:
+    <<: *logs
+    build:
+      context: ./frontend
+      args: { SITE_URL: "https://${DOMAIN}", SAME_AS: "${CREATOR_PROFILES:-}" }
+    restart: unless-stopped
+    depends_on: { backend: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+  web:
+    <<: *logs
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [frontend]
+    command: caddy reverse-proxy --from ${DOMAIN} --to frontend:3000
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy-data:/data"]
+  backup:
+    <<: *logs
+    # Once a day: a copy of the database and the uploaded photos in ./backups on
+    # the server. Copies older than BACKUP_KEEP_DAYS are cleared out of that folder.
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGHOST: db
+      PGUSER: caresphere
+      PGDATABASE: caresphere
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+    volumes: ["./backups:/backups", "uploads:/uploads:ro"]
+    entrypoint: ["sh", "/backup.sh"]
+    configs: [{ source: backup-script, target: /backup.sh }]
+configs:
+  backup-script:
+    file: ./scripts/backup.sh
+volumes:
+  db-data:
+  uploads:
+  caddy-data:

@@ -1,0 +1,11 @@
+Cancer - WHO Fact Sheet (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/news-room/fact-sheets/detail/cancer
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Cancer is a large group of diseases that can start in almost any organ or tissue when abnormal cells grow uncontrollably, invade adjoining parts of the body and spread to other organs. This process is called metastasis and is a major cause of death from cancer.
+
+Warning signs can include a lump, abnormal bleeding, prolonged cough, unexplained weight loss, changes in bowel or bladder habits, a sore that does not heal, and changes in a mole. These signs can also be caused by other conditions, so medical assessment and tests are needed.
+
+Risk factors include tobacco use, alcohol use, unhealthy diet, physical inactivity, air pollution, and infections such as HPV and hepatitis. Vaccination, avoiding tobacco, healthy weight, physical activity and early diagnosis improve outcomes. Treatment may include surgery, radiotherapy, chemotherapy, hormonal therapy and other medicines decided by specialists.

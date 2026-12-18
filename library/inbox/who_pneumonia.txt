@@ -1,0 +1,11 @@
+Pneumonia - WHO (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/health-topics/pneumonia
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Pneumonia is a form of acute respiratory infection most commonly caused by viruses or bacteria. It can cause mild to life-threatening illness in people of all ages and is a major infectious cause of death in children.
+
+Signs and symptoms may include cough, shortness of breath, fever, sweating and shaking chills, fatigue, chest pain, nausea, vomiting or diarrhoea, and confusion especially in older adults.
+
+Bacterial pneumonia may be treated with antibiotics prescribed by a clinician; amoxicillin dispersible tablets are a common choice for children. Hospitalisation is recommended for severe cases. Rest and hydration help recovery. Adequate nutrition and exclusive breastfeeding for the first 6 months improve natural defences in children.

@@ -1,0 +1,7 @@
+Physical Activity - WHO Fact Sheet (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/news-room/fact-sheets/detail/physical-activity
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Regular physical activity strengthens the heart, muscles and bones and lowers the risk of heart disease, diabetes and some cancers. Adults should aim for at least 150 minutes of moderate activity each week, such as brisk walking, plus muscle-strengthening activity on two days. Children and adolescents need about 60 minutes of activity daily. Sitting for long periods should be broken up with movement. People with chest pain or severe breathlessness during activity should seek medical advice.

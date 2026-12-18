@@ -1,0 +1,7 @@
+Measles - WHO Fact Sheet (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/news-room/fact-sheets/detail/measles
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Measles is a highly contagious viral disease spread through coughing and sneezing. It causes high fever, cough, runny nose, red eyes and a spreading rash. Complications can include pneumonia, diarrhoea and brain inflammation, especially in young children. Vaccination with two doses of measles vaccine is the best protection. A child with measles who cannot drink, breathes fast, or becomes drowsy needs urgent care.

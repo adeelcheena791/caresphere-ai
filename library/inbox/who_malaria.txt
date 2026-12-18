@@ -1,0 +1,11 @@
+Malaria - WHO Fact Sheet (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/news-room/fact-sheets/detail/Malaria
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Malaria is a life-threatening disease spread to humans by some types of mosquitoes, mostly in tropical countries. It is preventable and curable. The infection is caused by a parasite and does not spread from person to person.
+
+The most common early symptoms of malaria are fever, headache and chills, usually starting within 10 to 15 days of an infected mosquito bite. Severe symptoms include extreme tiredness, impaired consciousness, multiple convulsions, difficulty breathing, dark or bloody urine, jaundice and abnormal bleeding. People with severe symptoms should get emergency care right away.
+
+Malaria can be prevented by avoiding mosquito bites, using mosquito nets and repellents, and with medicines in some situations. Suspected malaria should be confirmed with microscopy or a rapid diagnostic test. Artemisinin-based combination therapies are the main recommended treatment for falciparum malaria, prescribed by clinicians.

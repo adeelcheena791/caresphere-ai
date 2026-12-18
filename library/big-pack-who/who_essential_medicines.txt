@@ -1,0 +1,11 @@
+WHO Model List of Essential Medicines - Information (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/publications/i/item/WHO-MHP-HPS-EML-2021.02
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Essential medicines are medicines that satisfy priority health-care needs of a population. The WHO Model List of Essential Medicines lists medicines selected for efficacy, safety and cost-effectiveness for priority conditions, with intended use, strength and formulation organised by pharmacological class or disease.
+
+Examples of essential medicine groups include pain and fever medicines such as paracetamol, antibiotics for bacterial infections, asthma inhalers such as salbutamol and inhaled corticosteroids, diabetes medicines such as metformin and insulin, blood pressure medicines, tuberculosis medicines, HIV antiretrovirals, malaria medicines, vaccines, and oral rehydration salts.
+
+This list is information for health systems and clinicians. It does not recommend a medicine or dose for any individual person. Medicine choice, dose, duration, interactions, pregnancy safety and monitoring must be decided by a qualified clinician or pharmacist for the specific patient.

@@ -1,0 +1,13 @@
+Hypertension - WHO Fact Sheet (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/NEWS-ROOM/FACT-SHEETS/DETAIL/HYPERTENSION
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Hypertension, or high blood pressure, is when the pressure in blood vessels is too high, 140/90 mmHg or higher. Hypertension is diagnosed if systolic readings on two different days are 140 mmHg or higher and/or diastolic readings are 90 mmHg or higher.
+
+Most people with hypertension do not feel any symptoms. Very high blood pressure can cause headaches, blurred vision, chest pain and other symptoms. Checking blood pressure is the best way to know if you have high blood pressure. If untreated, hypertension can cause kidney disease, heart disease and stroke.
+
+Modifiable risk factors include unhealthy diets with excessive salt, saturated fat and trans fats, low fruit and vegetable intake, physical inactivity, tobacco and alcohol use, and being overweight or obese. Non-modifiable risk factors include family history, age over 65, and co-existing diseases such as diabetes or kidney disease.
+
+Lifestyle changes like eating a healthier diet, quitting tobacco and being more active can help lower blood pressure. For most people the blood pressure goal is less than 140/90. Common blood pressure medicines include ACE inhibitors, angiotensin-2 receptor blockers, and calcium channel blockers, prescribed by a clinician.

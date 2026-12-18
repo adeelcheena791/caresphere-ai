@@ -1,0 +1,11 @@
+Diarrhoeal Disease - WHO Fact Sheet (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/news-room/fact-sheets/detail/diarrhoeal-disease
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Diarrhoea is the passage of three or more loose or liquid stools per day. It is usually a symptom of infection in the intestinal tract caused by bacteria, viruses or parasites, spread through contaminated food, drinking-water or poor hygiene.
+
+Diarrhoea causes loss of water and electrolytes. Dehydration signs include thirst, restlessness, sunken eyes, dry mouth, reduced urine and skin pinch going back slowly. Severe dehydration can cause lethargy, inability to drink and unconsciousness and needs urgent care.
+
+Oral rehydration solution, ORS, replaces lost fluid and electrolytes. Continued feeding and breastfeeding are important. Zinc supplementation helps children as advised by clinicians. Blood in stool, persistent vomiting, high fever, or diarrhoea lasting many days needs medical assessment. Safe water, sanitation and handwashing prevent diarrhoea.

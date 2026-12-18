@@ -1,0 +1,6 @@
+export function Flag({code}:{code:"us"|"pk"|"in"}){
+ if(code==="us")return <svg className="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><g fill="#b22234">{[0,2,4,6,8,10,12].map(y=><rect key={y} y={y*16/13} width="24" height={16/13}/>)}</g><rect width="10" height="8.6" fill="#3c3b6e"/><g fill="#fff">{[1.6,4.2,6.8].map(y=>[1.6,4,6.4,8.8].map(x=><circle key={x+"-"+y} cx={x} cy={y} r=".55"/>))}</g></svg>;
+ if(code==="pk")return <svg className="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#01411c"/><rect width="6" height="16" fill="#fff"/><circle cx="15.5" cy="8" r="4.4" fill="#fff"/><circle cx="17" cy="6.9" r="3.7" fill="#01411c"/><path d="M19.6 3.6l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" fill="#fff"/></svg>;
+ return <svg className="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.4" fill="#f4932a"/><rect y="5.4" width="24" height="5.3" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#138808"/><circle cx="12" cy="8" r="2.1" fill="none" stroke="#000080" strokeWidth=".8"/><circle cx="12" cy="8" r=".45" fill="#000080"/></svg>;
+}
+export const LANGS=[{code:"us" as const,label:"English"},{code:"pk" as const,label:"اردو"},{code:"in" as const,label:"हिन्दी"}];

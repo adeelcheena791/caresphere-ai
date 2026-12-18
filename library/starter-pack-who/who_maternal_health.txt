@@ -1,0 +1,13 @@
+Maternal Health - WHO (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/health-topics/maternal-health
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Maternal health refers to the health of women during pregnancy, childbirth and the postnatal period. Each stage should be a positive experience, ensuring women and babies reach their full potential for health and well-being.
+
+Major complications causing maternal deaths include severe bleeding mostly after childbirth, infections usually after childbirth, high blood pressure during pregnancy including pre-eclampsia and eclampsia, complications from delivery, and unsafe abortion. Most complications develop during pregnancy and most are preventable or treatable.
+
+Care by skilled health professionals before, during and after childbirth can save the lives of women and newborns. Antenatal care includes blood pressure and weight measurement, blood tests, ultrasound, screening for infections, iron and folic acid supplements, and screening for pre-eclampsia and gestational diabetes at recommended times.
+
+Seek urgent care during pregnancy for severe bleeding, severe headache, vision changes, severe abdominal pain, reduced baby movement, fever, or convulsions.

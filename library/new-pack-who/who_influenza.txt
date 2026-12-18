@@ -1,0 +1,7 @@
+Seasonal Influenza - WHO Fact Sheet (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Seasonal influenza is a viral infection causing sudden fever, cough, headache, muscle aches and tiredness. Most people recover within a week with rest and fluids, but young children, older people, pregnant women and people with chronic diseases can become seriously ill. Annual vaccination is the best protection. Covering coughs, washing hands and staying home when ill reduce spread. Difficulty breathing or symptoms that improve then worsen need medical care.

@@ -1,0 +1,4 @@
+# Keep Linux line endings for files that run on the server.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf

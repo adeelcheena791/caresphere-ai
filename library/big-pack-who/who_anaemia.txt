@@ -1,0 +1,11 @@
+Anaemia - WHO Fact Sheet (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/news-room/fact-sheets/detail/anaemia
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Anaemia is a condition in which the number of red blood cells or haemoglobin concentration is lower than normal, so not enough oxygen is carried to organs and tissues.
+
+Common symptoms include tiredness, dizziness or feeling light-headed, cold hands and feet, headache, and shortness of breath especially upon exertion. Severe anaemia can cause pale skin and mucous membranes, rapid breathing and heart rate, dizziness when standing, and bruising more easily.
+
+Anaemia can be caused by poor nutrition, iron deficiency, infections, chronic diseases, heavy menstruation, pregnancy issues and family history. Treatment depends on the underlying cause. Eating iron-rich foods such as lean meats, fish, poultry, legumes, fortified cereals and dark green leafy vegetables helps. Supplements should be taken if a qualified health-care provider recommends them.

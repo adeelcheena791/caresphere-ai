@@ -1,0 +1,28 @@
+# Private: keys, passwords, databases, uploads. Never remove these lines.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.dev_secret_key
+*.dump
+*.sql
+*.db
+*.sqlite*
+backups/
+backend/uploads/
+
+# Made by programs
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+node_modules/
+.next/
+.next-*/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+*.zip
+.DS_Store
+Thumbs.db

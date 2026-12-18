@@ -1,0 +1,33 @@
+# Updates the live site every time new code reaches the main branch on GitHub.
+# It does nothing until these repository secrets are added (Settings > Secrets and variables > Actions):
+#   SERVER_HOST  the server's IP address
+#   SERVER_USER  the login name on the server (for example ubuntu)
+#   SERVER_KEY   the private SSH key that can log in to the server
+name: Update live site
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+concurrency: { group: deploy, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HOST: ${{ secrets.SERVER_HOST }}
+      USER_NAME: ${{ secrets.SERVER_USER }}
+      KEY: ${{ secrets.SERVER_KEY }}
+    steps:
+      - name: Update the server
+        if: env.HOST != '' && env.KEY != ''
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/key && chmod 600 ~/.ssh/key
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -i ~/.ssh/key "$USER_NAME@$HOST" 'set -e
+            cd ~/caresphere-ai
+            git pull --ff-only
+            docker compose -f docker-compose.prod.yml up -d --build
+            docker image prune -f >/dev/null'
+      - name: Not set up yet
+        if: env.HOST == '' || env.KEY == ''
+        run: echo "Add SERVER_HOST, SERVER_USER and SERVER_KEY secrets to update the live site automatically."

@@ -1,0 +1,7 @@
+Asthma Basics - Synthetic Sample Document
+
+Asthma is a long-term condition where the airways become narrow and breathing becomes difficult.
+Common signs include wheezing, coughing at night, chest tightness and shortness of breath during activity.
+Triggers can include dust, smoke, cold air and strong smells. Clinicians may use inhalers and an asthma action plan.
+Seek urgent care if breathing becomes very difficult or lips look blue.
+This is a synthetic sample document for testing CareSphere ingestion. It is not medical advice.

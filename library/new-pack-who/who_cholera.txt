@@ -1,0 +1,7 @@
+Cholera - WHO Fact Sheet (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/news-room/fact-sheets/detail/cholera
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Cholera is an acute diarrhoeal infection caused by bacteria in contaminated water or food. It can cause profuse watery diarrhoea and vomiting, leading to dangerous dehydration within hours. Oral rehydration solution is the first treatment, and severe cases need hospital care. Safe drinking water, handwashing with soap, and proper sanitation prevent cholera. Anyone with severe watery diarrhoea, sunken eyes, or inability to drink should seek care immediately.

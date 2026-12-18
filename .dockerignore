@@ -1,0 +1,13 @@
+**/.env
+**/.env.*
+**/.dev_secret_key
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+**/.next
+**/uploads
+**/*.dump
+backups
+.git
+docs

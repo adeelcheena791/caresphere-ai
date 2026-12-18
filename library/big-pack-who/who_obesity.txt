@@ -1,0 +1,11 @@
+Obesity and Overweight - WHO Fact Sheet (adapted)
+Adaptation of an original work by the World Health Organization (WHO).
+Source: https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight
+Licence: CC BY-NC-SA 3.0 IGO. Non-commercial research prototype use.
+This adaptation is not endorsed by WHO. CareSphere is not medical advice; consult a healthcare professional.
+
+Overweight and obesity are defined as abnormal or excessive fat accumulation that may impair health. Body mass index, BMI, is weight in kilograms divided by height in metres squared. For adults, BMI 25 or more is overweight and BMI 30 or more is obesity.
+
+Obesity increases risk of cardiovascular diseases, diabetes, musculoskeletal disorders and some cancers. Causes include energy imbalance between calories consumed and expended, increased energy-dense foods high in fat and sugars, and decreased physical activity.
+
+Prevention includes limiting energy intake from fats and sugars, increasing fruit, vegetables, legumes, whole grains and nuts, and regular physical activity. Adults should aim for at least 150 minutes of moderate-intensity activity each week. People with obesity should seek clinician-guided support.
