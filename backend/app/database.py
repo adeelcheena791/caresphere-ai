@@ -7,7 +7,9 @@ if settings.database_url.startswith("sqlite"):
 else:
     _options = {"pool_size": settings.db_pool_size, "max_overflow": settings.db_max_overflow,
                 "pool_recycle": 1800, "pool_timeout": 10,
-                "connect_args": {"connect_timeout": 5}}
+                # Free databases sleep when idle and need a moment to wake up. Prepared
+                # statements are off because hosts often share connections (PgBouncer).
+                "connect_args": {"connect_timeout": 15, "prepare_threshold": None}}
 
 engine = create_engine(settings.database_url, pool_pre_ping=True, **_options)
 if engine.dialect.name == "sqlite":  # used by tests: enforce the same rules as PostgreSQL

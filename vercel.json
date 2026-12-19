@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "services": {
+    "website": { "root": "frontend/", "framework": "nextjs" },
+    "server": {
+      "root": "backend/",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app",
+      "buildCommand": "python -m app.deploy",
+      "functions": {
+        "app/main.py": { "maxDuration": 120, "excludeFiles": "{tests/**,uploads/**,.venv/**}" }
+      }
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "server" } },
+    { "source": "/(.*)", "destination": { "service": "website" } }
+  ]
+}

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Header, HTTPException, Request, Response
 from pydantic import EmailStr, Field
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -14,7 +14,7 @@ from ..core.cache import TTLCache
 from ..core.schemas import ApiModel
 from ..database import get_db
 from ..deps import audit, current_user, token_payload, user_roles
-from ..models import (ConsentRecord, PasswordResetToken, PatientProfile, RefreshToken, Role, User, UserRole)
+from ..models import (AuditLog, ConsentRecord, PasswordResetToken, PatientProfile, RefreshToken, Role, User, UserRole)
 from ..security import (DUMMY_HASH, create_access_token, hash_password, hash_token, new_opaque_token,
                         verify_password)
 
@@ -56,6 +56,13 @@ def _now():
 
 def _expired(moment: datetime) -> bool:
     return (moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)) < _now()
+
+def _recent(db, user_id: str, action: str, minutes: int) -> int:
+    """How often this happened lately, from the security log. Unlike the fast
+    counters in memory it also counts what other copies of the app saw."""
+    return db.scalar(select(func.count()).select_from(AuditLog).where(
+        AuditLog.actor_user_id == user_id, AuditLog.action == action,
+        AuditLog.created_at > _now() - timedelta(minutes=minutes)))
 
 def check_password_strength(password: str, email: str = "") -> None:
     if password.lower() in COMMON_PASSWORDS or password.lower() == email.lower():
@@ -131,6 +138,8 @@ def login(data: LoginIn, request: Request, response: Response, db: Session = Dep
     if failures >= settings.login_max_failures or everywhere >= settings.login_max_failures * 10:
         raise HTTPException(429, "Too many failed logins. Try again later.")
     user = db.scalar(select(User).where(User.email == email))
+    if user and _recent(db, user.id, "user.login_failed", settings.login_lockout_minutes) >= settings.login_max_failures * 10:
+        raise HTTPException(429, "Too many failed logins. Try again later.")
     correct = verify_password(data.password, user.password_hash if user else DUMMY_HASH)
     if not user or not correct or user.status != "active":
         _failures.set(key, failures + 1, lockout)
@@ -238,7 +247,7 @@ def reset_request(data: ResetRequestIn, tasks: BackgroundTasks, db: Session = De
     if len(recent) >= 5 or (recent and recent[-1] > _now() - timedelta(minutes=2)):
         return result  # at most one email every 2 minutes and 5 an hour for each address
     user = db.scalar(select(User).where(User.email == email))
-    if user:
+    if user and _recent(db, user.id, "user.password_reset_requested", 60) < 5:
         _reset_mails.set(email, [*recent, _now()], 3600)
         token = new_opaque_token()
         db.execute(update(PasswordResetToken).where(PasswordResetToken.user_id == user.id,  # only the newest works

@@ -1,8 +1,14 @@
 import hashlib, math
+from functools import lru_cache
 from .text import tokens
 
 DIM = 256
 MODEL_NAME = "local-hash-ngram-v1"
+
+@lru_cache(maxsize=60000)  # the same word pieces come back in almost every text
+def _slot(feature: str) -> tuple[int, float]:
+    h = int(hashlib.md5(feature.encode()).hexdigest(), 16)
+    return h % DIM, 1.0 if (h >> 8) % 2 == 0 else -1.0
 
 def embed(text: str) -> list[float]:
     """Deterministic local embedding: word + character n-gram hashing.
@@ -14,8 +20,8 @@ def embed(text: str) -> list[float]:
     for w in words:
         features += [w[i:i+3] for i in range(max(0, len(w)-2))]
     for feat in features:
-        h = int(hashlib.md5(feat.encode()).hexdigest(), 16)
-        vec[h % DIM] += 1.0 if (h >> 8) % 2 == 0 else -1.0
+        place, sign = _slot(feat)
+        vec[place] += sign
     norm = math.sqrt(sum(v*v for v in vec)) or 1.0
     return [v / norm for v in vec]
 

@@ -1,10 +1,10 @@
 import re
 import uuid
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .. import geo
@@ -13,10 +13,10 @@ from ..core.schemas import ApiModel
 from ..database import get_db
 from ..deps import audit, current_user, require_role, user_roles
 from ..directory import doctor_dict, verified_doctors
-from ..models import DoctorProfile, User
+from ..models import DoctorPhoto, DoctorProfile, User
 
 router = APIRouter(tags=["doctors"])
-UPLOAD_DIR = BACKEND_DIR / "uploads" / "doctors"
+UPLOAD_DIR = BACKEND_DIR / "uploads" / "doctors"  # photos from before they were kept in the database
 PHOTO_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 _PHOTO_NAME = re.compile(r"^[0-9a-f]{32}\.(jpg|png|webp)$")
 MAX_PHOTO = 3 * 1024 * 1024
@@ -146,27 +146,29 @@ def upload_photo(doctor_id: str, file: UploadFile = File(...), user: User = Depe
         raise HTTPException(422, "Photo must be under 3 MB")
     if _photo_type(data) != file.content_type:
         raise HTTPException(422, "File is not a real image")
-    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     name, previous = f"{uuid.uuid4().hex}{PHOTO_TYPES[file.content_type]}", row.photo_url.rsplit("/", 1)[-1]
-    (UPLOAD_DIR / name).write_bytes(data)
-    try:
-        was_ours = row.photo_url.startswith("/doctor-photos/") and _PHOTO_NAME.match(previous)
-        row.photo_url = f"/doctor-photos/{name}"
-        _needs_review(row, user)
-        audit(db, user.id, "doctor.photo_changed", "doctor_profile", row.id)
-        db.commit()
-    except Exception:
-        (UPLOAD_DIR / name).unlink(missing_ok=True)
-        raise
-    # Remove the replaced file, unless another profile points to it.
+    was_ours = row.photo_url.startswith("/doctor-photos/") and _PHOTO_NAME.match(previous)
+    db.add(DoctorPhoto(name=name, content_type=file.content_type, data=data))
+    row.photo_url = f"/doctor-photos/{name}"
+    _needs_review(row, user)
+    audit(db, user.id, "doctor.photo_changed", "doctor_profile", row.id)
+    db.commit()
+    # Remove the replaced photo, unless another profile points to it.
     if was_ours and not db.scalar(select(DoctorProfile.id).where(
             DoctorProfile.photo_url == f"/doctor-photos/{previous}").limit(1)):
+        db.execute(delete(DoctorPhoto).where(DoctorPhoto.name == previous))
+        db.commit()
         (UPLOAD_DIR / previous).unlink(missing_ok=True)
     return {"id": row.id, "photo_url": row.photo_url, "status": row.status}
 
 @router.get("/doctor-photos/{name}")
-def doctor_photo(name: str):
-    if not _PHOTO_NAME.match(name) or not (UPLOAD_DIR / name).is_file():
+def doctor_photo(name: str, db: Session = Depends(get_db)):
+    if not _PHOTO_NAME.match(name):
         raise HTTPException(404, "Photo not found")
-    # The name changes with every upload, so browsers may keep it.
-    return FileResponse(UPLOAD_DIR / name, headers={"Cache-Control": "public, max-age=86400"})
+    keep = {"Cache-Control": "public, max-age=86400"}  # the name changes with every upload
+    photo = db.get(DoctorPhoto, name)
+    if photo:
+        return Response(photo.data, media_type=photo.content_type, headers=keep)
+    if (UPLOAD_DIR / name).is_file():
+        return FileResponse(UPLOAD_DIR / name, headers=keep)
+    raise HTTPException(404, "Photo not found")

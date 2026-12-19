@@ -20,7 +20,7 @@ from sqlalchemy import select
 
 from .config import BACKEND_DIR
 from .database import SessionLocal
-from .library import add_document
+from .library import add_documents
 from .migrate import upgrade_database
 from .models import Document, MedicalSource
 
@@ -65,7 +65,7 @@ def seed_medlineplus(topics: list[dict] | None = None) -> int:
     upgrade_database()
     if topics is None:
         topics = json.loads(gzip.decompress(DATA.read_bytes()))
-    changed = 0
+    new = []
     with SessionLocal() as db:
         source = db.scalar(select(MedicalSource).where(MedicalSource.name == SOURCE))
         if not source:
@@ -85,10 +85,11 @@ def seed_medlineplus(topics: list[dict] | None = None) -> int:
             if old:
                 db.delete(old)
                 db.flush()
-            add_document(db, source.id, title, topic["text"], "en", digest, source_url=topic["url"])
-            changed += 1
+            new.append({"source_id": source.id, "title": title, "text": topic["text"], "language": "en",
+                        "content_hash": digest, "source_url": topic["url"]})
+        add_documents(db, new)
         db.commit()
-    return changed
+    return len(new)
 
 
 if __name__ == "__main__":

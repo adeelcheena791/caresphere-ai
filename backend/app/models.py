@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, JSON, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, JSON, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .database import Base
 
@@ -148,6 +148,14 @@ class Chunk(Base):
     language: Mapped[str] = mapped_column(String(16), default="en")
     embedding_json: Mapped[list] = mapped_column(JSON, default=list)
     embedding_model: Mapped[str] = mapped_column(String(120), default="local-hash-ngram-v1")
+
+class DoctorPhoto(Base):
+    """Uploaded pictures. In the database, because some hosts have no permanent disk."""
+    __tablename__ = "doctor_photos"
+    name: Mapped[str] = mapped_column(String(60), primary_key=True)
+    content_type: Mapped[str] = mapped_column(String(40))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 class RagQueryLog(Base):
     __tablename__ = "rag_query_logs"

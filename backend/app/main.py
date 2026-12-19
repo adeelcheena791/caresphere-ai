@@ -14,9 +14,9 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
-from .config import settings
+from .config import ON_VERCEL, settings
 from .core.http import close_client
-from .core.middleware import RequestGuard
+from .core.middleware import RequestGuard, VercelRequests
 from .database import SessionLocal, engine
 from .migrate import upgrade_database, versions
 from .models import PasswordResetToken, RefreshToken
@@ -86,6 +86,8 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_cr
                    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
                    allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
                    expose_headers=["X-Request-ID", "Retry-After"], max_age=600)
+if ON_VERCEL:
+    app.add_middleware(VercelRequests)
 for _router in (auth, account, resources, rag, system, voice, doctors, wellbeing, fitness, library, admin):
     app.include_router(_router.router)
 

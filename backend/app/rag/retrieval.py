@@ -10,13 +10,14 @@ import threading
 import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from functools import cached_property
 
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..models import Chunk, Document, MedicalSource
-from .embedding import DIM, embed
+from .embedding import embed
 from .glossary import GENERIC, match_phrases
 from .text import STOPWORDS, detect_language, normalize, split_sentences, stem, strip_source_header, tokens
 
@@ -88,9 +89,14 @@ class Entry:
     data: dict
     counts: Counter
     length: int
-    vector: list
+    raw: str
     title: set
     names: list     # the title and each other name of the topic, as word sets
+
+    @cached_property
+    def vector(self) -> list:
+        """Made when first needed, which is faster than loading it from the database."""
+        return embed(self.raw)
 
 
 @dataclass
@@ -154,7 +160,7 @@ def _build(db: Session, signature: tuple) -> Index:
     started = time.perf_counter()
     rows = db.execute(
         select(Chunk.id, Chunk.document_id, Chunk.section, Chunk.page_number, Chunk.text,
-               Chunk.language, Chunk.embedding_json, Document.title, Document.source_url,
+               Chunk.language, Document.title, Document.source_url,
                Document.published_date, Document.synthetic, Chunk.chunk_index,
                MedicalSource.name, MedicalSource.version)
         .join(Document, Chunk.document_id == Document.id)
@@ -173,7 +179,6 @@ def _build(db: Session, signature: tuple) -> Index:
         title = {stem(t) for t in tokens(r.title)} - _TITLE_NOISE
         title_words |= title
         counts = Counter(stem(t) for t in tokens(text))
-        vector = r.embedding_json if len(r.embedding_json or []) == DIM else embed(text)
         for word in counts.keys() | title:
             postings[word].add(len(entries))
         entries.append(Entry(
@@ -181,7 +186,7 @@ def _build(db: Session, signature: tuple) -> Index:
              "page_number": r.page_number, "text": text, "language": r.language,
              "source_name": r.name, "source_version": r.version, "source_url": r.source_url,
              "published_date": r.published_date, "synthetic": r.synthetic, "position": r.chunk_index},
-            counts, sum(counts.values()), [float(v) for v in vector], title, _names(r.title)))
+            counts, sum(counts.values()), r.text, title, _names(r.title)))
     log.info("Evidence index ready: %d passages in %.0f ms", len(entries),
              (time.perf_counter() - started) * 1000)
     return Index(entries, dict(postings), title_words, signature, time.monotonic())

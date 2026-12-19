@@ -6,9 +6,9 @@ Simple steps, in order. Nothing here is done for you automatically.
 
 | Private thing | Where it is | Uploaded to GitHub? |
 |---|---|---|
-| Your API keys | `backend/.env` (your computer), `.env` (your server) | Never, `.gitignore` blocks it |
+| Your API keys | `backend/.env` (your computer), `.env` (your server) or Vercel's Environment Variables | Never, `.gitignore` blocks it |
 | Patient accounts, chats, readings | The database, in Docker | Never |
-| Doctor photos people upload | `backend/uploads/` | Never |
+| Doctor photos people upload | The database (older ones in `backend/uploads/`) | Never |
 | Backups | `backups/` next to the project (server) | Never, `.gitignore` blocks it |
 
 The website part never receives a key. Only the server part knows them.
@@ -42,7 +42,56 @@ Open `backend/.env`, paste one key, restart the server part.
 
 When the server starts it prints `LLM=groq`. If a key is wrong it prints the reason.
 
-## 4. Going live on one server
+## 4. Going live for free: Vercel + Neon (no card needed)
+
+Vercel runs the website and the server part together, at one free address such as
+`https://caresphere-ai.vercel.app`. Neon keeps the database. `vercel.json` in the main
+folder already holds all the build settings.
+
+1. **Database.** Sign in at https://neon.com with GitHub. Make a project named `caresphere`,
+   region **AWS Asia Pacific (Singapore)**. Press **Connect** and copy the address that
+   starts with `postgresql://`. It contains a password: never share it or put it in a file
+   that is uploaded.
+2. **Secret key.** On your computer, make one and copy it:
+   `python -c "import secrets; print(secrets.token_urlsafe(48))"`
+3. **Website.** Sign in at https://vercel.com with GitHub (free **Hobby** plan), press
+   **Add New > Project** and import `caresphere-ai`. Name the project `caresphere-ai`,
+   because the name becomes the address. Leave the build settings as they are.
+4. Under **Environment Variables** add these, then press **Deploy**:
+
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | the address from step 1 |
+   | `SECRET_KEY` | the key from step 2 |
+   | `GROQ_API_KEY` (and others, optional) | your AI keys |
+   | `NEXT_PUBLIC_SAME_AS` (optional) | your GitHub or LinkedIn page, for Google |
+   | `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` (later) | password reset emails |
+
+   The first build makes the tables and loads the books by itself.
+5. Register your own account on the live website. Then make it the administrator from your
+   computer, in the `backend` folder (close the window afterwards):
+   ```powershell
+   $env:DATABASE_URL = "paste the address from step 1"
+   .\.venv\Scripts\python.exe -m app.make_admin you@example.com
+   ```
+6. In Vercel, **Settings**, look for the choice about using your content for AI training and
+   turn it off. On the free plan it is on by default.
+
+**Updating:** upload to GitHub (`git push`). Vercel builds the new version and switches to it
+only when the build worked. In Vercel you can go back to an older version with one click.
+
+**Good to know**
+- The Hobby plan is for **personal, non-commercial** use. Vercel can pause the site for the
+  month when a free limit is passed. If you charge money, use a paid plan or section 5.
+- Vercel's terms do not allow health data that falls under the US law HIPAA. This setup is
+  for showing the project, not for a clinic's patient records.
+- After a quiet time the first visit takes a few seconds, because the free parts wake up.
+- In mainland China `vercel.app` addresses often open only with a VPN.
+- Make your own copy of the database now and then (Docker must be running):
+  `docker run --rm postgres:17 pg_dump "paste the address" > caresphere-backup.sql`
+  This file holds private data. Keep it out of the project folder.
+
+## 5. Going live on your own server
 
 **What you need**
 - A Linux server (Ubuntu 24.04 is fine) with **2 GB memory or more** and 20 GB disk.
@@ -73,7 +122,7 @@ The books load by themselves at the first start. Demo accounts are never created
 Visitors may see an error for about a minute while the new version starts.
 
 **Backups happen by themselves** every day after 02:00 server time (`BACKUP_HOUR`), into the `backups/` folder next to the project:
-the database (`db-DATE.dump`) and the uploaded doctor photos (`photos-DATE.tar.gz`).
+the database with the doctor photos (`db-DATE.dump`) and any older photo files (`photos-DATE.tar.gz`).
 The last 14 days are kept (`BACKUP_KEEP_DAYS` in `.env`). The server can break, so
 copy that folder to your own computer every week, for example:
 `scp -r root@your-server:~/caresphere-ai/backups ./caresphere-backups`
@@ -90,17 +139,7 @@ Try this once on a test server before you need it.
 **When something is wrong:** `docker compose -f docker-compose.prod.yml logs backend --tail 50`
 shows the server's messages (they never contain keys or passwords).
 
-### Separate hosting (for example Vercel + Render + Neon)
-
-- Website: folder `frontend`, setting `BACKEND_URL=https://your-server-part`.
-- Server part: `backend/Dockerfile`, built from the main folder. Settings: `APP_ENV=production`,
-  `SECRET_KEY`, `DATABASE_URL` (PostgreSQL with the `vector` extension),
-  `FRONTEND_ORIGIN=https://your-website`, and your keys.
-- Uploaded photos need a permanent disk at `/srv/backend/uploads`.
-- The request limits then see the website's address instead of each visitor's.
-  Raise `RATE_LIMIT_PER_MINUTE` and `RATE_LIMIT_AUTH_PER_MINUTE`, or use the one-server way.
-
-## 5. Before real patients use it
+## 6. Before real patients use it
 
 - [ ] Password reset emails: fill in `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_FROM` in `.env` (see the
   examples there; Brevo has a free plan). Then try "Forgot password" with your own account. At the email

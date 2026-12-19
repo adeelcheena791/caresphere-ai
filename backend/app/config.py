@@ -4,6 +4,7 @@ import secrets
 from functools import cached_property
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Some environments set NO_PROXY with bracketed IPv6 entries that httpx cannot
@@ -12,6 +13,16 @@ for _v in ("NO_PROXY", "no_proxy"):
     if os.environ.get(_v):
         os.environ[_v] = ",".join(x for x in os.environ[_v].split(",")
                                   if "[" not in x and "]" not in x)
+
+# On Vercel (docs/DEPLOY.md) the safe choices are the default, so only the
+# database address, SECRET_KEY and the optional keys have to be filled in.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+if ON_VERCEL:
+    os.environ.setdefault("APP_ENV", "production")
+    os.environ.setdefault("DB_POOL_SIZE", "3")      # each copy of the app has its own connections
+    os.environ.setdefault("DB_MAX_OVERFLOW", "7")
+    if os.environ.get("VERCEL_PROJECT_PRODUCTION_URL"):
+        os.environ.setdefault("FRONTEND_ORIGIN", "https://" + os.environ["VERCEL_PROJECT_PRODUCTION_URL"])
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 # Keys may live in backend/.env or the project-root .env. backend/.env wins.
@@ -95,6 +106,16 @@ class Settings(BaseSettings):
     google_maps_api_key: str = ""
     ncbi_api_key: str = ""
     openfda_api_key: str = ""
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_our_driver(cls, url: str) -> str:
+        """Hosts give postgres:// or postgresql:// addresses."""
+        url = url.strip()
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
 
     @property
     def is_development(self) -> bool:

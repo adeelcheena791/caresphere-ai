@@ -1,5 +1,9 @@
 const backend = (process.env.BACKEND_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 const api = process.env.NEXT_PUBLIC_API_URL || "";
+// On Vercel the site knows its own address, and vercel.json sends /api to the server.
+const liveAddress = process.env.NEXT_PUBLIC_SITE_URL
+  || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+const apiElsewhere = process.env.VERCEL && !process.env.BACKEND_URL;
 const dev = process.env.NODE_ENV !== "production";
 
 // What the pages may load. Add an address here before using a new outside service.
@@ -19,7 +23,8 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   output: process.env.NEXT_STANDALONE ? "standalone" : undefined,
   experimental: { proxyTimeout: 120000 },
-  async rewrites() { return [{ source: "/api/:path*", destination: `${backend}/:path*` }]; },
+  ...(liveAddress ? { env: { NEXT_PUBLIC_SITE_URL: liveAddress } } : {}),
+  async rewrites() { return apiElsewhere ? [] : [{ source: "/api/:path*", destination: `${backend}/:path*` }]; },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "Content-Security-Policy", value: policy },

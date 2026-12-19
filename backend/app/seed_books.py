@@ -11,7 +11,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from .database import SessionLocal
-from .library import add_document
+from .library import add_documents
 from .migrate import upgrade_database
 from .models import Document, MedicalSource
 
@@ -32,6 +32,10 @@ def seed_books() -> int:
                 approval_status="approved")
             db.add(source)
             db.flush()
+        known_hashes, known_titles, new = set(), set(), []
+        for content_hash, title in db.execute(select(Document.content_hash, Document.title)):
+            known_hashes.add(content_hash)
+            known_titles.add(title)
         for pack in PACKS:
             folder = ROOT / pack
             if not folder.is_dir():
@@ -48,18 +52,20 @@ def seed_books() -> int:
                 digests = {digest, hashlib.sha256(raw.strip().encode()).hexdigest()}
                 title = raw.splitlines()[0].strip() if raw.splitlines() else path.stem
                 titles = {title, path.stem.replace("_", " ").replace("-", " ")}
-                if db.scalar(select(Document).where(Document.content_hash.in_(digests))) or \
-                        db.scalar(select(Document).where(Document.title.in_(titles))):
+                if digests & known_hashes or titles & known_titles:
                     pack_skipped += 1
                     continue
                 m = re.search(r"Source:\s*(\S+)", raw)
                 body = raw.split("\n\n", 1)[-1].strip()
-                add_document(db, source.id, title, body, "en", digest,
-                             source_url=m.group(1) if m else "")
+                new.append({"source_id": source.id, "title": title, "text": body, "language": "en",
+                            "content_hash": digest, "source_url": m.group(1) if m else ""})
+                known_hashes.add(digest)
+                known_titles.add(title)
                 added += 1
                 pack_added += 1
             print(f"{pack}: {len(files)} files, {pack_added} new, "
                   f"{pack_skipped} already loaded.")
+        add_documents(db, new)
         db.commit()
     print(f"WHO book packs loaded: {added} new documents.")
     return added

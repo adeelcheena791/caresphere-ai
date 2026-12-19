@@ -4,6 +4,7 @@ import hashlib
 import logging
 import time
 import uuid
+from urllib.parse import quote
 
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
@@ -21,6 +22,25 @@ DOCS_PATHS = ("/docs", "/redoc")
 
 class BodyTooLarge(Exception):
     pass
+
+
+class VercelRequests:
+    """Vercel sends the website's /api addresses here unchanged, and gives the
+    visitor's address in a header that it always overwrites, so it can be
+    trusted there. It must not be used on any other host."""
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            path = scope["path"]
+            if path == "/api" or path.startswith("/api/"):
+                path = path[4:] or "/"
+                scope = {**scope, "path": path, "raw_path": quote(path).encode()}
+            visitor = Headers(scope=scope).get("x-forwarded-for", "").split(",")[0].strip()
+            if visitor:
+                scope = {**scope, "client": (visitor, 0)}
+        await self.app(scope, receive, send)
 
 
 class RequestGuard:
