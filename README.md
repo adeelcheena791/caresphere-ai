@@ -9,6 +9,8 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python_3.12-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16_+_pgvector-4169E1?logo=postgresql&logoColor=white)
 
+### [Open the live website](https://caresphere-ai.vercel.app)
+
 Created by **Muhammad Adeel Cheena**
 
 <img src="docs/images/home.webp" alt="CareSphere AI home page" width="900">
